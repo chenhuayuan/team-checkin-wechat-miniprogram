@@ -1,0 +1,82 @@
+<view class="container">
+  <!-- 任务信息 -->
+  <view class="task-detail-card">
+    <view class="task-header">
+      <text class="task-title">{{task.title}}</text>
+      <view class="tag {{hasCheckedIn ? 'tag-success' : 'tag-warning'}}">
+        {{hasCheckedIn ? '已打卡' : '未打卡'}}
+      </view>
+    </view>
+    <text class="task-description">{{task.description || '暂无描述'}}</text>
+    
+    <view class="task-info-row">
+      <view class="info-item">
+        <text class="info-label">截止时间</text>
+        <text class="info-value">⏰ {{task.deadline}}</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">打卡进度</text>
+        <text class="info-value">👥 {{checkIns.length}}/{{totalMembers}}</text>
+      </view>
+    </view>
+
+    <view class="progress-bar-section">
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{progress}}%"></view>
+      </view>
+      <text class="progress-text">{{progress}}% 已完成</text>
+    </view>
+  </view>
+
+  <!-- 打卡按钮 -->
+  <view wx:if="{{!hasCheckedIn}}" class="btn-primary" bindtap="checkIn">
+    立即打卡
+  </view>
+
+  <!-- 打卡接龙列表 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">📝 打卡记录</text>
+      <text class="section-count">{{checkIns.length}}人</text>
+    </view>
+
+    <view wx:if="{{checkIns.length > 0}}" class="checkin-list">
+      <view class="checkin-item" wx:for="{{checkIns}}" wx:key="id">
+        <view class="checkin-avatar">
+          <image class="avatar" src="{{item.userAvatar || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+          <text class="checkin-number">{{index + 1}}</text>
+        </view>
+        <view class="checkin-info">
+          <text class="checkin-name">{{item.userName}}</text>
+          <text class="checkin-time">{{item.checkInTime}}</text>
+          <text wx:if="{{item.remark}}" class="checkin-remark">💬 {{item.remark}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:else class="empty-state">
+      <text class="empty-icon">📋</text>
+      <text class="empty-text">暂无打卡记录</text>
+    </view>
+  </view>
+
+  <!-- 打卡弹窗 -->
+  <view class="modal" wx:if="{{showCheckInModal}}" catchtap="hideCheckInModal">
+    <view class="modal-content" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-title">打卡</text>
+        <text class="modal-close" bindtap="hideCheckInModal">×</text>
+      </view>
+      <view class="modal-body">
+        <view class="form-item">
+          <text class="form-label">备注（选填）</text>
+          <textarea class="textarea" placeholder="说点什么..." value="{{checkInRemark}}" bindinput="onRemarkInput" maxlength="200"></textarea>
+        </view>
+      </view>
+      <view class="modal-footer">
+        <view class="btn-secondary" bindtap="hideCheckInModal">取消</view>
+        <view class="btn-primary" bindtap="confirmCheckIn">确认打卡</view>
+      </view>
+    </view>
+  </view>
+</view>

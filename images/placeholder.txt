@@ -1,0 +1,20 @@
+图标文件说明：
+
+本目录需要以下图标文件（PNG格式，81x81px）：
+
+必需文件：
+1. home.png
+2. home-active.png
+3. task.png
+4. task-active.png
+5. statistics.png
+6. statistics-active.png
+7. profile.png
+8. profile-active.png
+9. default-avatar.png
+
+临时解决方案：
+如果你暂时没有图标，可以：
+1. 随便找8个小图片改名为上述文件名
+2. 或者注释掉 app.json 中的 tabBar 配置
+3. 程序依然可以运行，只是没有底部导航图标

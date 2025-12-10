@@ -1,0 +1,101 @@
+<view class="container">
+  <view wx:if="{{hasTeam}}">
+    <!-- 任务选择器 -->
+    <view class="card selector-card">
+      <text class="selector-label">选择任务</text>
+      <picker mode="selector" range="{{taskTitles}}" value="{{selectedTaskIndex}}" bindchange="onTaskChange">
+        <view class="picker-display">
+          <text class="picker-text">{{selectedTaskTitle || '请选择任务'}}</text>
+          <text class="picker-arrow">▼</text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 统计概览 -->
+    <view wx:if="{{selectedTask}}" class="stats-overview">
+      <view class="stat-item stat-success">
+        <text class="stat-number">{{checkedInCount}}</text>
+        <text class="stat-label">已打卡</text>
+      </view>
+      <view class="stat-item stat-warning">
+        <text class="stat-number">{{notCheckedInCount}}</text>
+        <text class="stat-label">未打卡</text>
+      </view>
+      <view class="stat-item stat-info">
+        <text class="stat-number">{{completionRate}}%</text>
+        <text class="stat-label">完成率</text>
+      </view>
+    </view>
+
+    <!-- 已打卡成员 -->
+    <view wx:if="{{selectedTask}}" class="section">
+      <view class="section-header">
+        <text class="section-title">✅ 已打卡成员</text>
+        <text class="section-count">{{checkedInMembers.length}}人</text>
+      </view>
+
+      <view wx:if="{{checkedInMembers.length > 0}}" class="member-list">
+        <view class="member-item" wx:for="{{checkedInMembers}}" wx:key="id">
+          <image class="member-avatar" src="{{item.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+          <view class="member-info">
+            <text class="member-name">{{item.nickName}}</text>
+            <text class="member-time">{{item.checkInTime}}</text>
+          </view>
+          <view class="member-badge checked">
+            <text class="badge-icon">✓</text>
+          </view>
+        </view>
+      </view>
+
+      <view wx:else class="empty-hint">
+        <text>暂无成员打卡</text>
+      </view>
+    </view>
+
+    <!-- 未打卡成员 -->
+    <view wx:if="{{selectedTask}}" class="section">
+      <view class="section-header">
+        <text class="section-title">⏰ 未打卡成员</text>
+        <text class="section-count">{{notCheckedInMembers.length}}人</text>
+      </view>
+
+      <view wx:if="{{notCheckedInMembers.length > 0}}">
+        <view class="member-list">
+          <view class="member-item" wx:for="{{notCheckedInMembers}}" wx:key="id">
+            <image class="member-avatar" src="{{item.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+            <view class="member-info">
+              <text class="member-name">{{item.nickName}}</text>
+              <text class="member-time">尚未打卡</text>
+            </view>
+            <view class="member-badge unchecked">
+              <text class="badge-icon">-</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 一键提醒按钮 -->
+        <view class="btn-warn" bindtap="remindAll">
+          📢 一键提醒未打卡成员 ({{notCheckedInMembers.length}}人)
+        </view>
+      </view>
+
+      <view wx:else class="empty-hint success">
+        <text>🎉 太棒了！所有成员都已打卡</text>
+      </view>
+    </view>
+
+    <!-- 无任务提示 -->
+    <view wx:if="{{!selectedTask && tasks.length === 0}}" class="empty-state">
+      <text class="empty-icon">📊</text>
+      <text class="empty-text">暂无任务数据</text>
+      <view class="btn-primary" style="margin-top: 40rpx;" bindtap="goToTask">去发布任务</view>
+    </view>
+  </view>
+
+  <!-- 未加入团队 -->
+  <view wx:else class="empty-state" style="padding-top: 200rpx;">
+    <text class="empty-icon">🏠</text>
+    <text class="empty-text">请先加入或创建团队</text>
+    <view class="btn-primary" style="margin-top: 40rpx;" bindtap="goToIndex">去首页</view>
+  </view>
+</view>

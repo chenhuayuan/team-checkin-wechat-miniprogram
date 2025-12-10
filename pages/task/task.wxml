@@ -1,0 +1,103 @@
+<view class="container">
+  <view wx:if="{{hasTeam}}">
+    <!-- 任务筛选 -->
+    <view class="filter-bar">
+      <view class="filter-item {{filterType === 'all' ? 'active' : ''}}" bindtap="filterTasks" data-type="all">
+        全部
+      </view>
+      <view class="filter-item {{filterType === 'pending' ? 'active' : ''}}" bindtap="filterTasks" data-type="pending">
+        未打卡
+      </view>
+      <view class="filter-item {{filterType === 'completed' ? 'active' : ''}}" bindtap="filterTasks" data-type="completed">
+        已打卡
+      </view>
+    </view>
+
+    <!-- 任务列表 -->
+    <view class="task-list">
+      <view wx:if="{{filteredTasks.length > 0}}">
+        <view class="task-card" wx:for="{{filteredTasks}}" wx:key="id" bindtap="goToCheckIn" data-id="{{item.id}}">
+          <view class="task-card-header">
+            <view class="task-title-row">
+              <text class="task-title">{{item.title}}</text>
+              <view class="tag {{item.isChecked ? 'tag-success' : 'tag-warning'}}">
+                {{item.isChecked ? '已打卡' : '未打卡'}}
+              </view>
+            </view>
+            <text class="task-desc">{{item.description || '暂无描述'}}</text>
+          </view>
+          
+          <view class="task-card-body">
+            <view class="progress-section">
+              <view class="progress-info">
+                <text class="progress-text">打卡进度</text>
+                <text class="progress-number">{{item.checkInCount}}/{{item.totalMembers}}</text>
+              </view>
+              <view class="progress-bar">
+                <view class="progress-fill" style="width: {{item.progress}}%"></view>
+              </view>
+            </view>
+          </view>
+
+          <view class="task-card-footer">
+            <view class="task-meta">
+              <text class="meta-item">⏰ {{item.deadline}}</text>
+              <text class="meta-item">📅 {{item.createTime}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:else class="empty-state">
+        <text class="empty-icon">📋</text>
+        <text class="empty-text">{{emptyText}}</text>
+      </view>
+    </view>
+
+    <!-- 发布任务按钮 (仅创建者可见) -->
+    <view wx:if="{{isCreator}}" class="fab" bindtap="showPublishModal">
+      <text class="fab-icon">+</text>
+    </view>
+  </view>
+
+  <!-- 未加入团队 -->
+  <view wx:else class="empty-state" style="padding-top: 200rpx;">
+    <text class="empty-icon">🏠</text>
+    <text class="empty-text">请先加入或创建团队</text>
+    <view class="btn-primary" style="margin-top: 40rpx;" bindtap="goToIndex">去首页</view>
+  </view>
+
+  <!-- 发布任务弹窗 -->
+  <view class="modal" wx:if="{{showPublishModal}}" catchtap="hidePublishModal">
+    <view class="modal-content modal-large" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-title">发布新任务</text>
+        <text class="modal-close" bindtap="hidePublishModal">×</text>
+      </view>
+      <view class="modal-body">
+        <view class="form-item">
+          <text class="form-label">任务标题 *</text>
+          <input class="input" placeholder="请输入任务标题" value="{{newTask.title}}" bindinput="onTitleInput" />
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">任务描述</text>
+          <textarea class="textarea" placeholder="请输入任务描述（选填）" value="{{newTask.description}}" bindinput="onDescInput" maxlength="500"></textarea>
+        </view>
+
+        <view class="form-item">
+          <text class="form-label">截止时间 *</text>
+          <picker mode="date" value="{{newTask.deadline}}" start="{{today}}" bindchange="onDeadlineChange">
+            <view class="picker">
+              {{newTask.deadline || '请选择截止时间'}}
+            </view>
+          </picker>
+        </view>
+      </view>
+      <view class="modal-footer">
+        <view class="btn-secondary" bindtap="hidePublishModal">取消</view>
+        <view class="btn-primary" bindtap="publishTask">发布</view>
+      </view>
+    </view>
+  </view>
+</view>

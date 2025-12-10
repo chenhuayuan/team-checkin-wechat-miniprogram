@@ -1,0 +1,67 @@
+<view class="container">
+  <!-- 团队信息 -->
+  <view class="team-info-card">
+    <view class="team-header">
+      <text class="team-name">{{teamInfo.name}}</text>
+      <view class="tag {{isCreator ? 'tag-warning' : 'tag-info'}}">
+        {{isCreator ? '创建者' : '成员'}}
+      </view>
+    </view>
+    <text class="team-desc">{{teamInfo.description || '暂无描述'}}</text>
+    
+    <view class="team-id-section">
+      <view class="id-row">
+        <text class="id-label">团队ID</text>
+        <text class="id-value">{{teamInfo.id}}</text>
+      </view>
+      <view class="action-buttons">
+        <view class="btn-secondary copy-btn" bindtap="copyTeamId">
+          📋 复制ID
+        </view>
+        <button class="btn-primary share-btn" open-type="share">
+          📤 分享到微信
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 成员列表 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">👥 团队成员</text>
+      <text class="section-count">{{members.length}}人</text>
+    </view>
+
+    <view class="member-list">
+      <view class="member-item" wx:for="{{members}}" wx:key="id">
+        <image class="member-avatar" src="{{item.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+        <view class="member-info">
+          <view class="member-name-row">
+            <text class="member-name">{{item.nickName}}</text>
+            <view wx:if="{{item.isCreator}}" class="tag tag-warning small">创建者</view>
+          </view>
+          <text class="member-join-time">加入时间：{{item.joinTime}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 团队统计 -->
+  <view class="section">
+    <view class="section-title">📊 团队数据</view>
+    <view class="stats-grid">
+      <view class="stats-item">
+        <text class="stats-value">{{taskCount}}</text>
+        <text class="stats-label">任务总数</text>
+      </view>
+      <view class="stats-item">
+        <text class="stats-value">{{totalCheckIns}}</text>
+        <text class="stats-label">累计打卡</text>
+      </view>
+      <view class="stats-item">
+        <text class="stats-value">{{avgCompletionRate}}%</text>
+        <text class="stats-label">平均完成率</text>
+      </view>
+    </view>
+  </view>
+</view>
